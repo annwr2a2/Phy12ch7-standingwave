@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منظومة الموجات المستقرة - إعداد أ. أنور البلوشي 92818606</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
+
+    <style>
+        /* معايير التباين اللوني والخطوط العريضة للامتحانات المعتمدة */
+        * {
+            font-family: 'Arial', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-weight: 900 !important; 
+            box-sizing: border-box;
+            color: #111111; 
+        }
+
+        body {
+            background-color: #f8fafc; 
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 950px; 
+            margin: 0 auto;
+            padding: 5px;
+        }
+
+        .frame-box {
+            background-color: #ffffff;
+            border: 4px solid #111111;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 25px; 
+            width: 100%;
+        }
+
+        .frame-control {
+            background-color: #eef2f7;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            margin: 0 0 15px 0;
+            color: #002b5b;
+            line-height: 1.4;
+        }
+
+        .selector-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            background: #ffffff;
+            padding: 15px;
+            border: 3px solid #111111;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .selector-item {
+            display: flex;
+            flex-direction: column;
+            text-align: right;
+            gap: 5px;
+        }
+
+        select, button {
+            padding: 12px;
+            font-size: 1.05rem;
+            border: 3px solid #111111;
+            border-radius: 6px;
+            background-color: #ffffff;
+            cursor: pointer;
+            max-width: 100%;
+        }
+
+        .harmonics-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-top: 5px;
+        }
+
+        .harmonic-btn {
+            background-color: #f1f4f9;
+            border: 2px solid #111111;
+            padding: 10px 2px;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: center;
+        }
+        .harmonic-btn.active {
+            background-color: #27ae60;
+            color: #ffffff !important;
+        }
+
+        .frame-visual {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .frame-title {
+            font-size: 1.35rem;
+            color: #002b5b;
+            margin: 0 0 15px 0;
+            width: 100%;
+            border-bottom: 3px solid #111111;
+            padding-bottom: 8px;
+        }
+
+        canvas {
+            background-color: #ffffff; 
+            border: 3px solid #111111;
+            border-radius: 4px;
+            width: 100%;
+            max-width: 630px; 
+            height: auto; 
+        }
+
+        .ruler {
+            background-color: #ffffff;
+            height: 45px;
+            border: 3px solid #111111;
+            border-top: none;
+            border-radius: 0 0 4px 4px;
+            position: relative;
+            box-sizing: border-box;
+            width: 100%;
+            max-width: 630px;
+        }
+        .ruler-tick { position: absolute; bottom: 20px; width: 1px; height: 10px; background-color: #333; }
+        .ruler-tick.major { height: 18px; width: 2px; bottom: 20px; }
+        .ruler-label { position: absolute; bottom: 2px; transform: translateX(50%); font-size: 0.85rem; font-weight: bold; color: #222; font-family: monospace; }
+
+        .frame-math {
+            background-color: #ffffff;
+        }
+
+        .cards-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background-color: #fff9e6;
+            border: 3px solid #111111;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .card-title { font-size: 1rem; color: #444; margin-bottom: 5px; }
+        
+        .card-value { 
+            font-size: 1.4rem; 
+            color: #b60000; 
+            direction: ltr !important; 
+            display: inline-block;
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid #111111;
+            border-radius: 6px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 500px; 
+        }
+
+        th, td {
+            border: 2px solid #111111;
+            padding: 10px;
+            text-align: center;
+            font-size: 1rem;
+        }
+
+        th { background-color: #eef2f7; }
+        
+        .academic-equation {
+            direction: ltr !important;
+            text-align: left;
+            padding-left: 20px;
+        }
+
+        .frame-quiz {
+            background-color: #fff5f5;
+        }
+
+        .question-text {
+            font-size: 1.25rem;
+            margin-bottom: 20px;
+            line-height: 1.7;
+            background-color: #ffffff;
+            padding: 15px;
+            border: 3px solid #111111;
+            border-radius: 8px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background-color: #ffffff;
+            padding: 15px;
+            font-size: 1.15rem;
+            text-align: left; 
+            border: 3px solid #111111;
+            border-radius: 8px;
+            direction: ltr !important; 
+            padding-left: 25px;
+        }
+
+        .option-btn:disabled { cursor: not-allowed; opacity: 0.9; }
+        .correct-choice { background-color: #2ecc71 !important; color: white !important; }
+        .correct-choice * { color: white !important; }
+        .wrong-choice { background-color: #e74c3c !important; color: white !important; }
+        .wrong-choice * { color: white !important; }
+
+        .solution-box {
+            margin-top: 15px;
+            background-color: #ffffff;
+            border: 4px dashed #e74c3c;
+            border-radius: 8px;
+            padding: 20px;
+            display: none;
+        }
+
+        .math-step-block {
+            direction: ltr !important;
+            text-align: left;
+            background-color: #f1f4f9;
+            padding: 15px;
+            border-left: 5px solid #e74c3c;
+            border-radius: 4px;
+            margin: 8px 0 15px 0;
+            overflow-x: auto; 
+        }
+
+        .action-btn {
+            background-color: #27ae60;
+            color: white !important;
+            width: 100%;
+            margin-top: 15px;
+            font-size: 1.25rem;
+            padding: 14px;
+            border: 3px solid #111111;
+            border-radius: 8px;
+        }
+        .action-btn * { color: white !important; }
+
+        footer {
+            background-color: #111111;
+            color: #ffffff;
+            text-align: center;
+            padding: 25px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            width: 100%;
+        }
+        footer * { color: #ffffff !important; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="frame-box frame-control">
+        <h1>النظام التفاعلي للموجات المستقرة بالأوتار - إعداد أ. أنور البلوشي</h1>
+        
+        <div class="selector-grid">
+            <div class="selector-item" style="grid-column: span 2;">
+                <label>اختر النغمة التوافقية المستقرة (عدد البطون n):</label>
+                <div class="harmonics-grid">
+                    <button class="harmonic-btn active" id="btnH1" onclick="setHarmonic(1)">1 بطن (f₁)</button>
+                    <button class="harmonic-btn" id="btnH2" onclick="setHarmonic(2)">2 بطن (2f₁)</button>
+                    <button class="harmonic-btn" id="btnH3" onclick="setHarmonic(3)">3 بطن (3f₁)</button>
+                    <button class="harmonic-btn" id="btnH4" onclick="setHarmonic(4)">4 بطن (4f₁)</button>
+                    <button class="harmonic-btn" id="btnH5" onclick="setHarmonic(5)">5 بطن (5f₁)</button>
+                </div>
+            </div>
+            <div class="selector-item">
+                <label>قوة الشد المؤثرة في الحبل (T) بالنيوتن [للرصد والمختبر العملي]:</label>
+                <select id="inputT" onchange="updateSimulation()">
+                    <option value="45">T = 45 N</option>
+                    <option value="80" selected>T = 80 N </option>
+                    <option value="125">T = 125 N</option>
+                    <option value="180">T = 180 N</option>
+                </select>
+            </div>
+            <div class="selector-item">
+                <label>الكثافة الطولية لكتلة الحبل (μ) بكجم/متر [للرصد والمختبر العملي]:</label>
+                <select id="inputMu" onchange="updateSimulation()">
+                    <option value="0.005" selected>μ = 0.005 kg/m</option>
+                    <option value="0.008">μ = 0.008 kg/m</option>
+                    <option value="0.012">μ = 0.012 kg/m</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="frame-box frame-visual">
+        <div class="frame-title">🖼️ الإطار الثاني: المخطط الهندسي للموجة المستقرة ومطابقتها بمسطرة القياس المعيارية</div>
+        <canvas id="examCanvas" width="630" height="200"></canvas>
+        <div class="ruler" id="rulerContainer"></div>
+    </div>
+
+    <div class="frame-box frame-math">
+        <div class="frame-title">📊 الإطار الثالث: جدول العلاقات الفيزيائية والتحليل الرياضي القياسي (Word Style)</div>
+        <div class="cards-container">
+            <div class="card">
+                <div class="card-title">سرعة انتشار الموجة المستعرضة أفقياً (v) [رصد عملي مخبري]</div>
+                <div class="card-value" id="cardV">-</div>
+            </div>
+            <div class="card">
+                <div class="card-title">التحقق النظري العام للموجة [ v = f × λ ]</div>
+                <div class="card-value" id="cardCheck" style="color: #27ae60;">-</div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>المفهوم المنهجي</th>
+                        <th>المعادلة الرياضية الأكاديمية (Left-to-Right)</th>
+                        <th>القيمة اللحظية المحسوبة</th>
+                        <th>حالة التدقيق الهندسي</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><b>طول الحبل الثابت (L)</b></td>
+                        <td class="academic-equation">$$L = 2.00 \text{ m}$$</td>
+                        <td>2.00 m</td>
+                        <td>ثابت معياري</td>
+                    </tr>
+                    <tr>
+                        <td><b>تردد الاهتزاز الحالي (f)</b></td>
+                        <td class="academic-equation">$$f_n = n \cdot \left(\frac{v}{2L}\right) \text{ Hz}$$</td>
+                        <td id="tableF" style="font-weight:bold; color:#e74c3c;">-</td>
+                        <td>مضاعفات صحيحة تامة</td>
+                    </tr>
+                    <tr>
+                        <td><b>الطول الموجي الناتج (λ)</b></td>
+                        <td class="academic-equation">$$\lambda = \frac{2L}{n} \text{ m}$$</td>
+                        <td id="tableLambda" style="font-weight:bold; color:#2980b9;">-</td>
+                        <td>يتغير عكسياً مع التردد</td>
+                    </tr>
+                    <tr>
+                        <td><b>العقد والبطون بالترتيب</b></td>
+                        <td class="academic-equation">$$N = n + 1 \quad , \quad A = n$$</td>
+                        <td id="tableNodes">-</td>
+                        <td>أعداد صحيحة مطلقة</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="frame-box frame-quiz">
+        <div class="frame-title" style="color:#c0392b; border-bottom-color:#c0392b;">🎯 الإطار الرابع: بنك الأسئلة المطور المدقق للجان الجامعية (حماية كاملة من التخمين)</div>
+        <div id="questionContainer" class="question-text">
+            جاري بناء المسألة وتنسيق الصيغ الأكاديمية...
+        </div>
+        
+        <div class="options-grid" id="optionsContainer"></div>
+
+        <div class="solution-box" id="solutionBox">
+            <h3 style="color:#e74c3c; margin-top:0;">📝 نموذج الإجابة التفصيلي بالخطوات والكسور الرأسية الصريحة (Word Style):</h3>
+            <div id="solutionContent"></div>
+        </div>
+
+        <button class="action-btn" onclick="generateNewQuestion()">🔄 توليد مسألة عشوائية جديدة وتصفير الإجابات</button>
+        <button class="action-btn" style="background-color: #8e44ad; margin-top: 10px;" onclick="printStandingWaveExamPaperPDF()">🖨️ إصدار ورقة امتحان كاملة للجنة التدقيق + مفتاح الإجابة (PDF)</button>
+    </div>
+
+    <footer>
+        النظام الامتحاني لدرس الموجات المستقرة وفق المعايير الدولية والوطنية: أ. أنور البلوشي<br>
+        للتواصل واستفسار اللجان الأكاديمية هاتفياً أو عبر الواتساب الفوري: 92818606 (00968)
+    </footer>
+
+</div>
+
+<script>
+    const canvas = document.getElementById('examCanvas');
+    const ctx = canvas.getContext('2d');
+    const rulerContainer = document.getElementById('rulerContainer');
+
+    const L_constant = 2.00; 
+    const padding = 40;     
+    let selectedN = 1;     
+    let time = 0;
+    let currentFrequency = 0;
+    let currentQuizData = null;
+    let currentCorrectAnswer = "";
+
+    window.onload = function() {
+        buildRuler();
+        updateSimulation();
+        generateNewQuestion();
+        requestAnimationFrame(animate);
+    };
+
+    function buildRuler() {
+        rulerContainer.innerHTML = '';
+        const width = 630 - (2 * padding);
+        for (let j = 0; j <= 20; j++) {
+            const val = j / 10;
+            const ratio = j / 20;
+            const leftPosition = padding + (ratio * width);
+
+            const tick = document.createElement('div');
+            tick.className = 'ruler-tick';
+            tick.style.left = `${leftPosition}px`;
+
+            if (j % 5 === 0) {
+                tick.classList.add('major');
+                const label = document.createElement('div');
+                label.className = 'ruler-label';
+                label.style.left = `${leftPosition}px`;
+                label.innerText = `${val.toFixed(1)}م`;
+                rulerContainer.appendChild(label);
+            }
+            rulerContainer.appendChild(tick);
+        }
+    }
+
+    function setHarmonic(n) {
+        selectedN = n;
+        for (let i = 1; i <= 5; i++) {
+            document.getElementById(`btnH${i}`).classList.toggle('active', i === n);
+        }
+        updateSimulation();
+    }
+
+    function updateSimulation() {
+        const T = parseFloat(document.getElementById('inputT').value);
+        const mu = parseFloat(document.getElementById('inputMu').value);
+
+        const v = Math.sqrt(T / mu);
+        const f1 = v / (2 * L_constant);
+        const f = selectedN * f1;
+        currentFrequency = f;
+        const lambda = (2 * L_constant) / selectedN;
+        const checkV = f * lambda;
+
+        document.getElementById('cardV').innerHTML = v.toFixed(1) + " m/s";
+        document.getElementById('cardCheck').innerHTML = checkV.toFixed(1) + " m/s";
+
+        document.getElementById('tableF').innerHTML = f.toFixed(1) + " Hz";
+        document.getElementById('tableLambda').innerHTML = lambda.toFixed(2) + " m";
+        document.getElementById('tableNodes').innerHTML = `العقد: ${selectedN + 1} | البطون: ${selectedN}`;
+    }
+
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const startX = padding;
+        const endX = canvas.width - padding;
+        const width = endX - startX;
+        const centerY = canvas.height / 2;
+
+        ctx.beginPath();
+        ctx.strokeStyle = "#444444";
+        ctx.setLineDash([4, 6]);
+        ctx.moveTo(startX, centerY);
+        ctx.lineTo(endX, centerY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.beginPath();
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = "#3498db";
+
+        time += 0.015 * currentFrequency; 
+        const maxAmplitudePixels = 45;
+
+        for (let px = 0; px <= width; px++) {
+            const xRatio = px / width;
+            const y = maxAmplitudePixels * Math.sin(selectedN * Math.PI * xRatio) * Math.cos(time);
+            if (px === 0) ctx.moveTo(startX + px, centerY + y);
+            else ctx.lineTo(startX + px, centerY + y);
+        }
+        ctx.stroke();
+
+        for (let i = 0; i <= selectedN; i++) {
+            const nodeX = startX + (i / selectedN) * width;
+            ctx.beginPath(); ctx.arc(nodeX, centerY, 6, 0, 2 * Math.PI); ctx.fillStyle = "#f1c40f"; ctx.fill();
+            ctx.strokeStyle = "#111111"; ctx.stroke();
+        }
+
+        requestAnimationFrame(animate);
+    }
+
+    function generateSingleQuestion() {
+        const velocities = [60, 80, 100, 120];
+        const harmonics = [1, 2, 4]; 
+        const L = 2.00; 
+
+        let v = velocities[Math.floor(Math.random() * velocities.length)];
+        let n = harmonics[Math.floor(Math.random() * harmonics.length)];
+
+        let f = n * (v / (2 * L));
+        let lambda = (2 * L) / n;
+        let nodes = n + 1;
+        let antinodes = n;
+        
+        let d_nodes = lambda / 2;     
+        let d_node_antinode = lambda / 4; 
+
+        const qTypes = [
+            "pure_nodes", "pure_antinodes", "dist_two_nodes", "dist_node_antinode", "speed_from_dist"
+        ];
+        let qType = qTypes[Math.floor(Math.random() * qTypes.length)];
+
+        let questionText = "";
+        let correctValue = "";
+        let rawOptions = [];
+
+        if (qType === "pure_nodes") {
+            questionText = "سؤال امتحان رسمي: اهتز حبل طوله الثابت \\( L = 2.00 \\text{ m} \\) لتتكون به موجة مستقرة، فإذا رُصد عدد بطون الاهتزاز الكلية في الحبل وكان يساوي \\( " + antinodes + " \\) بطون. احسب <b>عدد العقد الكلية المتكونة</b> على طول الحبل؟";
+            correctValue = nodes.toString();
+            rawOptions = [correctValue, antinodes.toString(), (nodes + 1).toString(), (nodes - 2).toString()];
+        } 
+        else if (qType === "pure_antinodes") {
+            questionText = "سؤال امتحان رسمي: عند توليد نغمة توافقية في وتر أداة موسيقية تراثية طوله \\( L = 2.00 \\text{ m} \\)، رُصد تشكل عدد \\( " + nodes + " \\) عقد على طول الوتر. احسب <b>عدد بطون الاهتزاز الكلية</b> المتكونة؟";
+            correctValue = antinodes.toString();
+            rawOptions = [correctValue, nodes.toString(), (antinodes + 2).toString(), (antinodes - 1).toString()];
+        } 
+        else if (qType === "dist_two_nodes") {
+            questionText = "سؤال امتحان رسمي: وتر طوله الثابت \\( L = 2.00 \\text{ m} \\) يصنع موجة مستقرة طولها الموجي \\( \\lambda = " + lambda.toFixed(2) + " \\text{ m} \\). مستعيناً بالقوانين النظرية، احسب <b>المسافة بين أي عقدتين متتاليتين</b> على هذا الوتر？";
+            correctValue = d_nodes.toFixed(2) + " \\text{ m}";
+            rawOptions = [
+                correctValue, 
+                lambda.toFixed(2) + " \\text{ m}", 
+                d_node_antinode.toFixed(2) + " \\text{ m}", 
+                "2.00 \\text{ m}"
+            ];
+        } 
+        else if (qType === "dist_node_antinode") {
+            questionText = "سؤال امتحان رسمي: حبل مشدود مثبت من طرفيه يتذبذب ليشكل موجات مستقرة بطول موجي قدره \\( \\lambda = " + lambda.toFixed(2) + " \\text{ m} \\). احسب مقدار <b>المسافة الفاصلة بين عقدة وبطن متتاليين</b> مباشرة؟";
+            correctValue = d_node_antinode.toFixed(2) + " \\text{ m}";
+            rawOptions = [
+                correctValue, 
+                d_nodes.toFixed(2) + " \\text{ m}", 
+                lambda.toFixed(2) + " \\text{ m}", 
+                (lambda * 1.5).toFixed(2) + " \\text{ m}"
+            ];
+        } 
+        else if (qType === "speed_from_dist") {
+            questionText = "سؤال امتحان رسمي: إذا كانت المسافة بين عقدتين متتاليتين في حبل مهتز تساوي \\( " + d_nodes.toFixed(2) + " \\text{ m} \\) وتردد المصدر المسبب للاهتزاز يساوي \\( f = " + f.toFixed(1) + " \\text{ Hz} \\). احسب مقدار <b>سرعة انتشار الموجة المستعرضة أفقياً</b>؟";
+            correctValue = v.toFixed(0) + " \\text{ m/s}";
+            rawOptions = [
+                correctValue, 
+                (v/2).toFixed(0) + " \\text{ m/s}", 
+                (v*2).toFixed(0) + " \\text{ m/s}", 
+                "340 \\text{ m/s}"
+            ];
+        }
+
+        return {
+            text: questionText,
+            correct: correctValue,
+            options: rawOptions,
+            meta: { n: n, L: L, v: v, f: f, lambda: lambda, nodes: nodes, antinodes: antinodes, d_nodes: d_nodes, d_node_antinode: d_node_antinode, type: qType }
+        };
+    }
+
+    function generateNewQuestion() {
+        document.getElementById('solutionBox').style.display = "none";
+        let q = generateSingleQuestion();
+        currentQuizData = q;
+        currentCorrectAnswer = q.correct;
+
+        document.getElementById('questionContainer').innerHTML = q.text;
+
+        const optionsContainer = document.getElementById('optionsContainer');
+        optionsContainer.innerHTML = "";
+        
+        let uniqueOpts = [...new Set(q.options)].sort(() => Math.random() - 0.5);
+
+        uniqueOpts.forEach(opt => {
+            let btn = document.createElement('button');
+            btn.className = "option-btn";
+            btn.innerHTML = `\\( ${opt} \\)`;
+            btn.onclick = function() { checkStudentAnswer(opt, btn); };
+            optionsContainer.appendChild(btn);
+        });
+
+        if (window.MathJax) {
+            MathJax.typesetPromise([optionsContainer, document.getElementById('questionContainer')]);
+        }
+    }
+
+    function checkStudentAnswer(selectedOpt, selectedButton) {
+        const allButtons = document.getElementsByClassName('option-btn');
+        for (let i = 0; i < allButtons.length; i++) {
+            allButtons[i].disabled = true;
+            if (allButtons[i].innerHTML.includes(currentCorrectAnswer)) {
+                allButtons[i].classList.add('correct-choice');
+            }
+        }
+
+        if (selectedOpt === currentCorrectAnswer) {
+            selectedButton.classList.add('correct-choice');
+            speakFeedback("إجابة صحيحة ومطابقة للمعايير الأكاديمية");
+        } else {
+            selectedButton.classList.add('wrong-choice');
+            speakFeedback("راجع نموذج الإجابة والخطوات الرياضية");
+            showStepByStepSolution(); 
+        }
+    }
+
+    function speakFeedback(phrase) {
+        window.speechSynthesis.cancel();
+        let u = new SpeechSynthesisUtterance(phrase);
+        u.lang = 'ar-SA'; u.rate = 0.95;
+        window.speechSynthesis.speak(u);
+    }
+
+    function showStepByStepSolution() {
+        const solBox = document.getElementById('solutionBox');
+        const solContent = document.getElementById('solutionContent');
+        solBox.style.display = "block";
+
+        let textHTML = "";
+        let d = currentQuizData.meta;
+        let t = currentQuizData.meta.type;
+
+        textHTML += "<b>الخطوة الأولى:</b> استخراج المعطيات المنهجية الأساسية من نص السؤال:<br>";
+        textHTML += "<div class='math-step-block'>";
+        textHTML += `\\( L = 2.00 \\text{ m} \\quad , \\quad n = ${d.antinodes} \\quad , \\quad f = ${d.f.toFixed(1)} \\text{ Hz} \\quad , \\quad \\lambda = ${d.lambda.toFixed(2)} \\text{ m} \\quad , \\quad v = ${d.v.toFixed(0)} \\text{ m/s} \\)`;
+        textHTML += "</div>";
+
+        textHTML += "<b>الخطوة الثانية:</b> التعويض الرياضي التتابعي باستخدام صيغة الكسور الرأسية من اليسار إلى اليمين:<br>";
+        textHTML += "<div class='math-step-block'>";
+        
+        if (t === "pure_nodes") {
+            textHTML += "\\( N = n + 1 \\)<br>";
+            textHTML += `\\( N = ${d.antinodes} + 1 = ${d.nodes} \\text{ Nodes} \\)`;
+        } 
+        else if (t === "pure_antinodes") {
+            textHTML += "\\( n = N - 1 \\)<br>";
+            textHTML += `\\( n = ${d.nodes} - 1 = ${d.antinodes} \\text{ Antinodes} \\)`;
+        } 
+        else if (t === "dist_two_nodes") {
+            textHTML += "\\( \\text{Distance} = \\frac{\\lambda}{2} \\)<br><br>";
+            textHTML += `\\( \\text{Distance} = \\frac{${d.lambda.toFixed(2)}}{2} = ${d.d_nodes.toFixed(2)} \\text{ m} \\)`;
+        } 
+        else if (t === "dist_node_antinode") {
+            textHTML += "\\( \\text{Distance} = \\frac{\\lambda}{4} \\)<br><br>";
+            textHTML += `\\( \\text{Distance} = \\frac{${d.lambda.toFixed(2)}}{4} = ${d.d_node_antinode.toFixed(2)} \\text{ m} \\)`;
+        } 
+        else if (t === "speed_from_dist") {
+            textHTML += "\\( \\lambda = 2 \\times \\text{Distance} \\)<br>";
+            textHTML += `\\( \\lambda = 2 \\times ${d.d_nodes.toFixed(2)} = ${d.lambda.toFixed(2)} \\text{ m} \\)<br><br>`;
+            textHTML += "\\( v = f \\cdot \\lambda \\)<br>";
+            textHTML += `\\( v = ${d.f.toFixed(1)} \\cdot ${d.lambda.toFixed(2)} = ${d.v.toFixed(0)} \\text{ m/s} \\)`;
+        }
+        
+        textHTML += "</div>";
+        solContent.innerHTML = textHTML;
+
+        if (window.MathJax) {
+            MathJax.typesetPromise([solContent]);
+        }
+    }
+
+    function printStandingWaveExamPaperPDF() {
+        let examQuestions = [];
+        for (let i = 0; i < 10; i++) {
+            examQuestions.push(generateSingleQuestion());
+        }
+
+        let pWin = window.open('', '_blank');
+        let htmlStr = `
+        <!DOCTYPE html>
+        <html lang="ar" dir="rtl">
+        <head>
+            <meta charset="UTF-8">
+            <title>ورقة عمل امتحانية - الموجات المستقرة في الوتر</title>
+            <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"><\/script>
+            <style>
+                body { font-family: 'Arial', sans-serif; padding: 30px; background: #fff; color: #000; }
+                .header { text-align: center; border: 3px solid #000; padding: 15px; margin-bottom: 30px; }
+                .header h2 { margin: 0 0 10px 0; font-size: 20px; font-weight: 900; }
+                .q-block { margin-bottom: 25px; page-break-inside: avoid; line-height: 1.6; font-size: 14px; font-weight: 900; }
+                .q-title { margin-bottom: 10px; }
+                .opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-right: 20px; margin-top: 5px; }
+                .opt-item { direction: ltr; text-align: right; font-weight: 900; }
+                .answer-key-box { margin-top: 50px; border: 3px solid #000; padding: 15px; page-break-inside: avoid; }
+                .answer-key-box h3 { margin: 0 0 15px 0; text-align: center; font-size: 16px; border-bottom: 2px solid #000; padding-bottom: 5px; }
+                .key-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; text-align: center; font-size: 14px; }
+                .key-item { border: 1px solid #000; padding: 8px; background: #f9f9f9; direction: ltr; font-weight: 900; text-align:left; padding-left:15px; }
+            </style>
+        </head>
+        <body>
+            <div class="header">
+                <h2>ورقة عمل امتحانية رسمية نظريّة معتمدة: درس الموجات المستقرة والمسافات البينية</h2>
+                <h3 style="margin:5px 0 0 0;">إعداد وتدقيق الأستاذ المعيارى: أنور البلوشي (92818606)</h3>
+            </div>
+        `;
+
+        examQuestions.forEach((q, idx) => {
+            let labels = ["A", "B", "C", "D"];
+            let uniqueOpts = [...new Set(q.options)].sort(() => Math.random() - 0.5);
+
+            htmlStr += `
+            <div class="q-block">
+                <div class="q-title">السؤال (${idx + 1}): ${q.text}</div>
+                <div class="opt-grid">
+            `;
+            uniqueOpts.forEach((opt, oIdx) => {
+                htmlStr += `<div class="opt-item"><b>${labels[oIdx]})</b> \\( ${opt} \\)</div>`;
+            });
+            htmlStr += `
+                </div>
+            </div>
+            `;
+        });
+
+        htmlStr += `
+            <div class="answer-key-box">
+                <h3>📝 مفتاح الإجابة والتحليل الرياضي التفصيلي للمصحح واللجان الجامعية</h3>
+                <div class="key-grid">
+        `;
+        examQuestions.forEach((q, idx) => {
+            htmlStr += `<div class="key-item">السؤال (${idx + 1}): الإجابة النموذجية هي \\( \\mathbf{${q.correct}} \\)</div>`;
+        });
+        htmlStr += `
+                </div>
+            </div>
+        </body>
+        </html>
+        `;
+
+        pWin.document.write(htmlStr);
+        pWin.document.close();
+        setTimeout(() => { pWin.print(); }, 800);
+    }
+</script>
+
+</body>
+</html>
