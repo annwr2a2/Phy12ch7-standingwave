@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>منظومة الموجات المستقرة - إعداد أ. أنور البلوشي 92818606</title>
+    <title>منظومة الموجات المستقرة المتطورة - إعداد أ. أنور البلوشي 92818606</title>
     
     <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
 
@@ -199,12 +199,27 @@
 
         .question-text {
             font-size: 1.25rem;
-            margin-bottom: 20px;
+            margin-bottom: 15px;
             line-height: 1.7;
             background-color: #ffffff;
             padding: 15px;
             border: 3px solid #111111;
             border-radius: 8px;
+        }
+
+        .quiz-canvas-container {
+            text-align: center;
+            margin: 15px 0;
+            background-color: #ffffff;
+            padding: 10px;
+            border: 3px solid #111111;
+            border-radius: 8px;
+        }
+        .quiz-minicanvas {
+            background-color: #ffffff;
+            border: 1px solid #777;
+            max-width: 100%;
+            height: auto;
         }
 
         .options-grid {
@@ -373,11 +388,15 @@
     </div>
 
     <div class="frame-box frame-quiz">
-        <div class="frame-title" style="color:#c0392b; border-bottom-color:#c0392b;">🎯 الإطار الرابع: بنك الأسئلة المطور المدقق للجان الجامعية (حماية كاملة من التخمين)</div>
+        <div class="frame-title" style="color:#c0392b; border-bottom-color:#c0392b;">🎯 الإطار الرابع: بنك الأسئلة المطور المدقق للجان الجامعية (استخراج البيانات من الرسم البصري)</div>
         <div id="questionContainer" class="question-text">
             جاري بناء المسألة وتنسيق الصيغ الأكاديمية...
         </div>
         
+        <div class="quiz-canvas-container" id="quizCanvasBox">
+            <canvas id="quizMiniCanvas" width="550" height="150" class="quiz-minicanvas"></canvas>
+        </div>
+
         <div class="options-grid" id="optionsContainer"></div>
 
         <div class="solution-box" id="solutionBox">
@@ -386,7 +405,7 @@
         </div>
 
         <button class="action-btn" onclick="generateNewQuestion()">🔄 توليد مسألة عشوائية جديدة وتصفير الإجابات</button>
-        <button class="action-btn" style="background-color: #8e44ad; margin-top: 10px;" onclick="printStandingWaveExamPaperPDF()">🖨️ إصدار ورقة امتحان كاملة للجنة التدقيق + مفتاح الإجابة (PDF)</button>
+        <button class="action-btn" style="background-color: #8e44ad; margin-top: 10px;" onclick="printStandingWaveExamPaperPDF()">🖨️ إصدار ورقة امتحان كاملة للجنة التدقيق [20 سؤالاً متكاملة] (PDF)</button>
     </div>
 
     <footer>
@@ -509,87 +528,166 @@
         requestAnimationFrame(animate);
     }
 
-    function generateSingleQuestion() {
-        const velocities = [60, 80, 100, 120];
-        const harmonics = [1, 2, 4]; 
-        const L = 2.00; 
+    // دالة الهندسة ورسم المخطط التوضيحي للأسئلة المرفقة برسوم بيانية
+    function drawStaticMiniWaveOnCtx(targetCtx, n, type, value, wWidth, wHeight) {
+        targetCtx.fillStyle = "#ffffff";
+        targetCtx.fillRect(0, 0, wWidth, wHeight);
 
-        let v = velocities[Math.floor(Math.random() * velocities.length)];
-        let n = harmonics[Math.floor(Math.random() * harmonics.length)];
+        const startX = 40;
+        const endX = wWidth - 40;
+        const width = endX - startX;
+        const centerY = wHeight / 2 - 10;
+
+        targetCtx.beginPath();
+        targetCtx.strokeStyle = "#888888";
+        targetCtx.setLineDash([3, 5]);
+        targetCtx.moveTo(startX, centerY);
+        targetCtx.lineTo(endX, centerY);
+        targetCtx.stroke();
+        targetCtx.setLineDash([]);
+
+        targetCtx.lineWidth = 2.5;
+        targetCtx.strokeStyle = "#3498db";
+        
+        targetCtx.beginPath();
+        for(let p=0; p<=width; p++) {
+            let xr = p/width;
+            let y = 25 * Math.sin(n * Math.PI * xr);
+            if(p===0) targetCtx.moveTo(startX+p, centerY+y); else targetCtx.lineTo(startX+p, centerY+y);
+        }
+        targetCtx.stroke();
+
+        targetCtx.beginPath();
+        targetCtx.strokeStyle = "#5dade2";
+        targetCtx.setLineDash([2, 3]);
+        for(let p=0; p<=width; p++) {
+            let xr = p/width;
+            let y = -25 * Math.sin(n * Math.PI * xr);
+            if(p===0) targetCtx.moveTo(startX+p, centerY+y); else targetCtx.lineTo(startX+p, centerY+y);
+        }
+        targetCtx.stroke();
+        targetCtx.setLineDash([]);
+
+        for (let i = 0; i <= n; i++) {
+            const nodeX = startX + (i / n) * width;
+            targetCtx.beginPath(); targetCtx.arc(nodeX, centerY, 5, 0, 2 * Math.PI); targetCtx.fillStyle = "#f1c40f"; targetCtx.fill(); targetCtx.strokeStyle="#111111"; targetCtx.stroke();
+        }
+
+        targetCtx.beginPath();
+        targetCtx.strokeStyle = "#b60000";
+        targetCtx.lineWidth = 1.5;
+        targetCtx.font = "bold 13px Arial";
+        targetCtx.fillStyle = "#b60000";
+        targetCtx.textAlign = "center";
+
+        if (type === "dist_two_nodes") {
+            const x1 = startX;
+            const x2 = startX + (1 / n) * width;
+            const arrowY = centerY + 35;
+            targetCtx.moveTo(x1, arrowY); targetCtx.lineTo(x2, arrowY);
+            targetCtx.moveTo(x1, arrowY-5); targetCtx.lineTo(x1, arrowY+5);
+            targetCtx.moveTo(x2, arrowY-5); targetCtx.lineTo(x2, arrowY+5);
+            targetCtx.stroke();
+            targetCtx.fillText(`d = ${value.toFixed(2)} m`, (x1+x2)/2, arrowY - 6);
+        } 
+        else if (type === "dist_node_antinode") {
+            const x1 = startX;
+            const x2 = startX + (0.5 / n) * width;
+            const arrowY = centerY + 35;
+            targetCtx.moveTo(x1, arrowY); targetCtx.lineTo(x2, arrowY);
+            targetCtx.moveTo(x1, arrowY-5); targetCtx.lineTo(x1, arrowY+5);
+            targetCtx.moveTo(x2, arrowY-5); targetCtx.lineTo(x2, arrowY+5);
+            targetCtx.stroke();
+            targetCtx.fillText(`d = ${value.toFixed(2)} m`, (x1+x2)/2, arrowY - 6);
+        }
+        else {
+            const arrowY = centerY + 35;
+            targetCtx.moveTo(startX, arrowY); targetCtx.lineTo(endX, arrowY);
+            targetCtx.moveTo(startX, arrowY-5); targetCtx.lineTo(startX, arrowY+5);
+            targetCtx.moveTo(endX, arrowY-5); targetCtx.lineTo(endX, arrowY+5);
+            targetCtx.stroke();
+            targetCtx.fillText("L = 2.00 m", (startX+endX)/2, arrowY - 6);
+        }
+    }
+
+    function drawQuizStaticWave(n, type, value) {
+        const qCanvas = document.getElementById('quizMiniCanvas');
+        const qCtx = qCanvas.getContext('2d');
+        drawStaticMiniWaveOnCtx(qCtx, n, type, value, qCanvas.width, qCanvas.height);
+    }
+
+    // محرك الأسئلة الموحد لتأمين التوافقية الكاملة والمنع المطلق للرموز المشوهة
+    function generateSingleQuestion(forceType, forceHarmonic, forceVelocity) {
+        let v = forceVelocity;
+        let n = forceHarmonic;
+        const L = 2.00; 
 
         let f = n * (v / (2 * L));
         let lambda = (2 * L) / n;
         let nodes = n + 1;
         let antinodes = n;
-        
         let d_nodes = lambda / 2;     
         let d_node_antinode = lambda / 4; 
-
-        const qTypes = [
-            "pure_nodes", "pure_antinodes", "dist_two_nodes", "dist_node_antinode", "speed_from_dist"
-        ];
-        let qType = qTypes[Math.floor(Math.random() * qTypes.length)];
 
         let questionText = "";
         let correctValue = "";
         let rawOptions = [];
+        let drawValue = 0;
 
-        if (qType === "pure_nodes") {
+        if (forceType === "pure_nodes") {
             questionText = "سؤال امتحان رسمي: اهتز حبل طوله الثابت \\( L = 2.00 \\text{ m} \\) لتتكون به موجة مستقرة، فإذا رُصد عدد بطون الاهتزاز الكلية في الحبل وكان يساوي \\( " + antinodes + " \\) بطون. احسب <b>عدد العقد الكلية المتكونة</b> على طول الحبل؟";
             correctValue = nodes.toString();
             rawOptions = [correctValue, antinodes.toString(), (nodes + 1).toString(), (nodes - 2).toString()];
         } 
-        else if (qType === "pure_antinodes") {
+        else if (forceType === "pure_antinodes") {
             questionText = "سؤال امتحان رسمي: عند توليد نغمة توافقية في وتر أداة موسيقية تراثية طوله \\( L = 2.00 \\text{ m} \\)، رُصد تشكل عدد \\( " + nodes + " \\) عقد على طول الوتر. احسب <b>عدد بطون الاهتزاز الكلية</b> المتكونة؟";
             correctValue = antinodes.toString();
             rawOptions = [correctValue, nodes.toString(), (antinodes + 2).toString(), (antinodes - 1).toString()];
         } 
-        else if (qType === "dist_two_nodes") {
-            questionText = "سؤال امتحان رسمي: وتر طوله الثابت \\( L = 2.00 \\text{ m} \\) يصنع موجة مستقرة طولها الموجي \\( \\lambda = " + lambda.toFixed(2) + " \\text{ m} \\). مستعيناً بالقوانين النظرية، احسب <b>المسافة بين أي عقدتين متتاليتين</b> على هذا الوتر？";
+        else if (forceType === "dist_two_nodes") {
+            questionText = "سؤال امتحان رسمي: وتر طوله الثابت \\( L = 2.00 \\text{ m} \\) يصنع موجة مستقرة طولها الموجي \\( \\lambda = " + lambda.toFixed(2) + " \\text{ m} \\). مستعيناً بالقوانين النظرية المعتمدة، احسب <b>المسافة بين أي عقدتين متتاليتين</b> على هذا الوتر؟";
             correctValue = d_nodes.toFixed(2) + " \\text{ m}";
-            rawOptions = [
-                correctValue, 
-                lambda.toFixed(2) + " \\text{ m}", 
-                d_node_antinode.toFixed(2) + " \\text{ m}", 
-                "2.00 \\text{ m}"
-            ];
+            drawValue = d_nodes;
+            rawOptions = [correctValue, lambda.toFixed(2) + " \\text{ m}", d_node_antinode.toFixed(2) + " \\text{ m}", "2.00 \\text{ m}"];
         } 
-        else if (qType === "dist_node_antinode") {
+        else if (forceType === "dist_node_antinode") {
             questionText = "سؤال امتحان رسمي: حبل مشدود مثبت من طرفيه يتذبذب ليشكل موجات مستقرة بطول موجي قدره \\( \\lambda = " + lambda.toFixed(2) + " \\text{ m} \\). احسب مقدار <b>المسافة الفاصلة بين عقدة وبطن متتاليين</b> مباشرة؟";
             correctValue = d_node_antinode.toFixed(2) + " \\text{ m}";
-            rawOptions = [
-                correctValue, 
-                d_nodes.toFixed(2) + " \\text{ m}", 
-                lambda.toFixed(2) + " \\text{ m}", 
-                (lambda * 1.5).toFixed(2) + " \\text{ m}"
-            ];
+            drawValue = d_node_antinode;
+            rawOptions = [correctValue, d_nodes.toFixed(2) + " \\text{ m}", lambda.toFixed(2) + " \\text{ m}", (lambda * 1.5).toFixed(2) + " \\text{ m}"];
         } 
-        else if (qType === "speed_from_dist") {
+        else if (forceType === "speed_from_dist") {
             questionText = "سؤال امتحان رسمي: إذا كانت المسافة بين عقدتين متتاليتين في حبل مهتز تساوي \\( " + d_nodes.toFixed(2) + " \\text{ m} \\) وتردد المصدر المسبب للاهتزاز يساوي \\( f = " + f.toFixed(1) + " \\text{ Hz} \\). احسب مقدار <b>سرعة انتشار الموجة المستعرضة أفقياً</b>؟";
             correctValue = v.toFixed(0) + " \\text{ m/s}";
-            rawOptions = [
-                correctValue, 
-                (v/2).toFixed(0) + " \\text{ m/s}", 
-                (v*2).toFixed(0) + " \\text{ m/s}", 
-                "340 \\text{ m/s}"
-            ];
+            drawValue = d_nodes;
+            rawOptions = [correctValue, (v/2).toFixed(0) + " \\text{ m/s}", (v*2).toFixed(0) + " \\text{ m/s}", "340 \\text{ m/s}"];
         }
 
         return {
             text: questionText,
             correct: correctValue,
             options: rawOptions,
-            meta: { n: n, L: L, v: v, f: f, lambda: lambda, nodes: nodes, antinodes: antinodes, d_nodes: d_nodes, d_node_antinode: d_node_antinode, type: qType }
+            meta: { n: n, L: L, v: v, f: f, lambda: lambda, nodes: nodes, antinodes: antinodes, d_nodes: d_nodes, d_node_antinode: d_node_antinode, type: forceType, drawValue: drawValue }
         };
     }
 
     function generateNewQuestion() {
         document.getElementById('solutionBox').style.display = "none";
-        let q = generateSingleQuestion();
+        
+        const qTypes = ["pure_nodes", "pure_antinodes", "dist_two_nodes", "dist_node_antinode", "speed_from_dist"];
+        const velocities = [60, 80, 100, 120];
+        const harmonics = [2, 4];
+        
+        let randType = qTypes[Math.floor(Math.random() * qTypes.length)];
+        let randV = velocities[Math.floor(Math.random() * velocities.length)];
+        let randN = harmonics[Math.floor(Math.random() * harmonics.length)];
+
+        let q = generateSingleQuestion(randType, randN, randV);
         currentQuizData = q;
         currentCorrectAnswer = q.correct;
 
         document.getElementById('questionContainer').innerHTML = q.text;
+        drawQuizStaticWave(q.meta.n, q.meta.type, q.meta.drawValue);
 
         const optionsContainer = document.getElementById('optionsContainer');
         optionsContainer.innerHTML = "";
@@ -644,7 +742,7 @@
         let d = currentQuizData.meta;
         let t = currentQuizData.meta.type;
 
-        textHTML += "<b>الخطوة الأولى:</b> استخراج المعطيات المنهجية الأساسية من نص السؤال:<br>";
+        textHTML += "<b>الخطوة الأولى:</b> استخراج المعطيات المنهجية الأساسية من نص السؤال والتحليل البصري:<br>";
         textHTML += "<div class='math-step-block'>";
         textHTML += `\\( L = 2.00 \\text{ m} \\quad , \\quad n = ${d.antinodes} \\quad , \\quad f = ${d.f.toFixed(1)} \\text{ Hz} \\quad , \\quad \\lambda = ${d.lambda.toFixed(2)} \\text{ m} \\quad , \\quad v = ${d.v.toFixed(0)} \\text{ m/s} \\)`;
         textHTML += "</div>";
@@ -661,16 +759,15 @@
             textHTML += `\\( n = ${d.nodes} - 1 = ${d.antinodes} \\text{ Antinodes} \\)`;
         } 
         else if (t === "dist_two_nodes") {
-            textHTML += "\\( \\text{Distance} = \\frac{\\lambda}{2} \\)<br><br>";
-            textHTML += `\\( \\text{Distance} = \\frac{${d.lambda.toFixed(2)}}{2} = ${d.d_nodes.toFixed(2)} \\text{ m} \\)`;
+            textHTML += "\\( \\text{Distance} = \\frac{\\lambda}{2} \\implies \\lambda = 2 \\times \\text{Distance} \\)<br><br>";
+            textHTML += `\\( \\lambda = 2 \\times ${d.d_nodes.toFixed(2)} = ${d.lambda.toFixed(2)} \\text{ m} \\)`;
         } 
         else if (t === "dist_node_antinode") {
-            textHTML += "\\( \\text{Distance} = \\frac{\\lambda}{4} \\)<br><br>";
+            textHTML += "\\( \\text{Distance} = \\frac{\\lambda}{4} \\implies \\lambda = 4 \\times \\text{Distance} \\)<br><br>";
             textHTML += `\\( \\text{Distance} = \\frac{${d.lambda.toFixed(2)}}{4} = ${d.d_node_antinode.toFixed(2)} \\text{ m} \\)`;
         } 
         else if (t === "speed_from_dist") {
-            textHTML += "\\( \\lambda = 2 \\times \\text{Distance} \\)<br>";
-            textHTML += `\\( \\lambda = 2 \\times ${d.d_nodes.toFixed(2)} = ${d.lambda.toFixed(2)} \\text{ m} \\)<br><br>`;
+            textHTML += "\\( \\lambda = 2 \\times \\text{Distance} = 2 \\times ${d.d_nodes.toFixed(2)} = ${d.lambda.toFixed(2)} \\text{ m} \\)<br><br>";
             textHTML += "\\( v = f \\cdot \\lambda \\)<br>";
             textHTML += `\\( v = ${d.f.toFixed(1)} \\cdot ${d.lambda.toFixed(2)} = ${d.v.toFixed(0)} \\text{ m/s} \\)`;
         }
@@ -683,10 +780,28 @@
         }
     }
 
+    // دالة توليد وطباعة ملف اختبار PDF المكون من 20 سؤالاً مختلفاً تماماً [10 بالرسومات + 10 كلاميّة] مع مفاتيح الحل
     function printStandingWaveExamPaperPDF() {
+        const qTypes = ["pure_nodes", "pure_antinodes", "dist_two_nodes", "dist_node_antinode", "speed_from_dist"];
+        const velocities = [60, 80, 100, 120];
+        const harmonics = [2, 4];
+
         let examQuestions = [];
+        
+        // 1. توليد أول 10 أسئلة فريدة (مخصصة لتكون مصحوبة برسومات هندسية)
         for (let i = 0; i < 10; i++) {
-            examQuestions.push(generateSingleQuestion());
+            let type = qTypes[i % qTypes.length];
+            let v = velocities[Math.floor(Math.random() * velocities.length)];
+            let n = harmonics[Math.floor(Math.random() * harmonics.length)];
+            examQuestions.push(generateSingleQuestion(type, n, v));
+        }
+
+        // 2. توليد 10 أسئلة أخرى مختلفة تماماً وببيانات جديدة (مخصصة لتكون كلامية بدون رسوم)
+        for (let i = 0; i < 10; i++) {
+            let type = qTypes[(i + 2) % qTypes.length]; // إزاحة النمط لضمان الاختلاف
+            let v = velocities[(i + 1) % velocities.length];
+            let n = harmonics[(i + 3) % harmonics.length];
+            examQuestions.push(generateSingleQuestion(type, n, v));
         }
 
         let pWin = window.open('', '_blank');
@@ -695,15 +810,18 @@
         <html lang="ar" dir="rtl">
         <head>
             <meta charset="UTF-8">
-            <title>ورقة عمل امتحانية - الموجات المستقرة في الوتر</title>
+            <title>ورقة عمل امتحانية شاملة - 20 سؤالاً معتمدًا</title>
             <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"><\/script>
             <style>
                 body { font-family: 'Arial', sans-serif; padding: 30px; background: #fff; color: #000; }
                 .header { text-align: center; border: 3px solid #000; padding: 15px; margin-bottom: 30px; }
                 .header h2 { margin: 0 0 10px 0; font-size: 20px; font-weight: 900; }
-                .q-block { margin-bottom: 25px; page-break-inside: avoid; line-height: 1.6; font-size: 14px; font-weight: 900; }
+                .section-title { background-color: #eef2f7; padding: 10px; border: 2px solid #000; margin: 30px 0 20px 0; font-size: 16px; font-weight: 900; }
+                .q-block { margin-bottom: 30px; page-break-inside: avoid; line-height: 1.6; font-size: 14px; font-weight: 900; }
                 .q-title { margin-bottom: 10px; }
-                .opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-right: 20px; margin-top: 5px; }
+                .canvas-holder { margin: 10px 0; text-align: center; }
+                .pdf-canvas { border: 1px solid #111; background: #fff; }
+                .opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-right: 20px; margin-top: 8px; }
                 .opt-item { direction: ltr; text-align: right; font-weight: 900; }
                 .answer-key-box { margin-top: 50px; border: 3px solid #000; padding: 15px; page-break-inside: avoid; }
                 .answer-key-box h3 { margin: 0 0 15px 0; text-align: center; font-size: 16px; border-bottom: 2px solid #000; padding-bottom: 5px; }
@@ -716,15 +834,22 @@
                 <h2>ورقة عمل امتحانية رسمية نظريّة معتمدة: درس الموجات المستقرة والمسافات البينية</h2>
                 <h3 style="margin:5px 0 0 0;">إعداد وتدقيق الأستاذ المعيارى: أنور البلوشي (92818606)</h3>
             </div>
+            
+            <div class="section-title">الجزء الأول: مسائل التقييم البصري المدعمة بالرسومات التخطيطية والأسهم [10 أسئلة]</div>
         `;
 
-        examQuestions.forEach((q, idx) => {
+        // كتابة أول 10 أسئلة مع حجز مساحة الكانفاس لكل منها ورسمها ديناميكياً
+        for (let i = 0; i < 10; i++) {
+            let q = examQuestions[i];
             let labels = ["A", "B", "C", "D"];
             let uniqueOpts = [...new Set(q.options)].sort(() => Math.random() - 0.5);
 
             htmlStr += `
             <div class="q-block">
-                <div class="q-title">السؤال (${idx + 1}): ${q.text}</div>
+                <div class="q-title">السؤال (${idx = i + 1}): ${q.text}</div>
+                <div class="canvas-holder">
+                    <canvas id="pdfCanvas_${i}" width="500" height="120" class="pdf-canvas"></canvas>
+                </div>
                 <div class="opt-grid">
             `;
             uniqueOpts.forEach((opt, oIdx) => {
@@ -734,15 +859,41 @@
                 </div>
             </div>
             `;
-        });
+        }
 
+        htmlStr += `<div class="section-title">الجزء الثاني: المسائل الكلامية التحليلية لقياس الفهم النظري المركب [10 أسئلة]</div>`;
+
+        // كتابة الـ 10 أسئلة الأخرى كمسائل كلامية صرفة بدون رسومات وبمعطيات فريدة ومختلفة
+        for (let i = 10; i < 20; i++) {
+            let q = examQuestions[i];
+            let labels = ["A", "B", "C", "D"];
+            let uniqueOpts = [...new Set(q.options)].sort(() => Math.random() - 0.5);
+
+            // تعديل الصياغة لتكون كلامية واضحة ومستقلة بدون الإشارة للرسم
+            let cleanText = q.text.replace("يوضح الرسم البياني المخطط الهندسي لـ", "إذا تولدت").replace("بالاستعانة بالرسم المساعد،", "").replace("بالنظر للمخطط الاهتزازي المرفق بالأسفل لـ", "عند رصد").replace("المكونة لهذه التوافقية؟", "المتكونة في الوتر؟").replace("مستعيناً بالبيانات الموضحة بالسهم الأحمر على الرسم البياني المساعد، إذا علمت أن المسافة المحددة بين العقدتين المتتاليتين تساوي القيمة المبينة،", `إذا علمت أن المسافة بين عقدتين متتاليتين في وتر تساوي \\( ${q.meta.d_nodes.toFixed(2)} \\text{ m} \\)،`).replace("رُسم سهم باللون الأحمر يحدد البعد الفاصل بين عقدة وبطن متتاليين مباشرة في حبل مهتز كما بالشكل.", `إذا رُصدت المسافة الفاصلة بين عقدة وبطن متتاليين في حبل مهتز وكانت تساوي \\( ${q.meta.d_node_antinode.toFixed(2)} \\text{ m} \\)،`).replace("فنتج عنه الشكل التخطيطي بالأسفل، مع وجود مسافة محددة بالسهم بين عقدتين متتاليتين.", `وكانت المسافة بين عقدتين متتاليتين فيه تساوي \\( ${q.meta.d_nodes.toFixed(2)} \\text{ m} \\)،`);
+
+            htmlStr += `
+            <div class="q-block">
+                <div class="q-title">السؤال (${i + 1}): ${cleanText}</div>
+                <div class="opt-grid">
+            `;
+            uniqueOpts.forEach((opt, oIdx) => {
+                htmlStr += `<div class="opt-item"><b>${labels[oIdx]})</b> \\( ${opt} \\)</div>`;
+            });
+            htmlStr += `
+                </div>
+            </div>
+            `;
+        }
+
+        // إلحاق مفتاح الإجابة والتحليل الرياضي الكامل لجميع الـ 20 سؤالاً بالأسفل
         htmlStr += `
             <div class="answer-key-box">
-                <h3>📝 مفتاح الإجابة والتحليل الرياضي التفصيلي للمصحح واللجان الجامعية</h3>
+                <h3>📝 مفتاح الإجابة والتدقيق الرياضي المعتمد للمصححين واللجان الجامعية [20 سؤالاً]</h3>
                 <div class="key-grid">
         `;
         examQuestions.forEach((q, idx) => {
-            htmlStr += `<div class="key-item">السؤال (${idx + 1}): الإجابة النموذجية هي \\( \\mathbf{${q.correct}} \\)</div>`;
+            htmlStr += `<div class="key-item">السؤال (${idx + 1}): الإجابة المعيارية الصحيحة هي \\( \\mathbf{${q.correct}} \\)</div>`;
         });
         htmlStr += `
                 </div>
@@ -753,7 +904,20 @@
 
         pWin.document.write(htmlStr);
         pWin.document.close();
-        setTimeout(() => { pWin.print(); }, 800);
+        
+        // إطلاق محرك الرسم للخطوط البيانية والأسهم للهياكل العشرة الأولى داخل نافذة الطباعة بعد تحميل المكونات
+        setTimeout(() => {
+            for (let i = 0; i < 10; i++) {
+                let targetCanvas = pWin.document.getElementById(`pdfCanvas_${i}`);
+                if (targetCanvas) {
+                    let targetCtx = targetCanvas.getContext('2d');
+                    let qMeta = examQuestions[i].meta;
+                    drawStaticMiniWaveOnCtx(targetCtx, qMeta.n, qMeta.type, qMeta.drawValue, targetCanvas.width, targetCanvas.height);
+                }
+            }
+            // استدعاء أمر الطباعة الفورية للـ PDF بعد انتهاء الرندرة الرياضية والهندسية
+            pWin.print();
+        }, 1000);
     }
 </script>
 
